@@ -4521,8 +4521,8 @@ html, body {
 
   const DEFAULT_SETTINGS = {
     matchMode: 'casual',      // 'casual' | 'east_only' | 'full_four'
-    basePoints: 10,
-    fanPoints: 5,
+    basePoints: 5,
+    fanPoints: 1,
     minFan: 0,                // 0 = 無起糊限制, 3 = 3番起糊
     multiRon: true,           // true = 一炮多響, false = 截糊
     laZhuangMax: 0,           // 0 = 三六九被拉者可選擇斬纜 (無自動上限), 3 = 拉滿3鋪自動斬纜, 5 = 5鋪
@@ -6594,6 +6594,7 @@ html, body {
   const HKMJ = (global.HKMJ = global.HKMJ || {});
 
   const STORAGE_KEY_SETTINGS = 'hkmj_v2_settings';
+  const STORAGE_KEY_STAKE_MIGRATION = 'hkmj_stake_preset_5_1_applied';
   const STORAGE_KEY_SCORES = 'hkmj_v2_scores';
   const STORAGE_KEY_STATS = 'hkmj_v2_stats';
 
@@ -6630,7 +6631,18 @@ html, body {
 
   function loadSettings(defaults) {
     const saved = safeReadJson(STORAGE_KEY_SETTINGS, null);
-    return saved ? { ...defaults, ...saved } : { ...defaults };
+    const merged = saved ? { ...defaults, ...saved } : { ...defaults };
+    try {
+      if (global.localStorage && global.localStorage.getItem(STORAGE_KEY_STAKE_MIGRATION) !== '1') {
+        merged.basePoints = defaults.basePoints;
+        merged.fanPoints = defaults.fanPoints;
+        global.localStorage.setItem(STORAGE_KEY_STAKE_MIGRATION, '1');
+        saveSettings(merged);
+      }
+    } catch (_e) {
+      // Ignore storage access restrictions
+    }
+    return merged;
   }
 
   function saveSettings(settings) {
