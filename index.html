@@ -3209,20 +3209,32 @@ html, body {
           fans.push({ name: '半求人', fan: 15 });
         }
       }
+    } else if (
+      decomp.special === 'likuliku' &&
+      decomp.likuTriplet &&
+      HKMJ.Tiles.isSuitedKind(decomp.likuTriplet)
+    ) {
+      // 將眼 (2/5/8 triplet slot in 嚦咕嚦咕 = 2番)
+      const lv = HKMJ.Tiles.getValueFromKind(decomp.likuTriplet);
+      if (lv === 2 || lv === 5 || lv === 8) {
+        fans.push({ name: '將眼', fan: 2 });
+      }
     }
 
     // 6. 無字花平胡 (大平 20) / 無字花 (8) / 平胡 (5) / 無字 (2) / 花牌
     // Note: 清一色 already includes 無字, so 清一色 + 0 flowers scores 無花 (2) + 平胡 (5), NOT 無字花 / 大平!
+    // 嚦咕嚦咕 can also score 無字 (2) and 無字花 (8) when it has no wind/dragon honors.
     const noFlowers = flowers.length === 0;
     const noHonors = !hasHonor;
+    const canScoreNoHonors = !isCleanOneSuit && decomp.special !== 'sixteen_orphans';
     if (!isSpecial && !isCleanOneSuit && isPingHu && noHonors && noFlowers) {
       fans.push({ name: '無字花平胡 (大平)', fan: 20 });
-    } else if (!isSpecial && !isCleanOneSuit && noHonors && noFlowers) {
+    } else if (canScoreNoHonors && noHonors && noFlowers) {
       fans.push({ name: '無字花', fan: 8 });
-      if (isPingHu) fans.push({ name: '平胡', fan: 5 });
+      if (isPingHu && !isSpecial) fans.push({ name: '平胡', fan: 5 });
     } else {
       addFlowerFans(fans, flowers, ctx.seatWind, false);
-      if (noHonors && !isSpecial && !isCleanOneSuit) {
+      if (noHonors && canScoreNoHonors) {
         fans.push({ name: '無字', fan: 2 });
       }
       if (isPingHu && !isSpecial) {
@@ -3339,7 +3351,13 @@ html, body {
     if (name === '無花') return '本鋪沒有摸到任何花牌（2 番）';
     if (name === '無字') return '整副牌完全沒有風牌及三元牌（2 番）';
     if (name === '平胡') return '五副全部為順子，沒有刻子或槓子（5 番）';
-    if (name === '將眼') return '一對眼為「' + (pairLabel || '二/五/八') + '」（二、五、八做將眼 2 番）';
+    if (name === '將眼') {
+      const eyeKind = decomp && decomp.special === 'likuliku' ? decomp.likuTriplet : (decomp && decomp.pair);
+      const eyeLabel = eyeKind ? HKMJ.Tiles.TILE_LABELS[eyeKind] : '二/五/八';
+      return decomp && decomp.special === 'likuliku'
+        ? '嚦咕嚦咕刻子／將位為「' + eyeLabel + '」（二、五、八做將眼 2 番）'
+        : '一對眼為「' + eyeLabel + '」（二、五、八做將眼 2 番）';
+    }
     if (name === '獨獨 (真獨)') return '單聽「' + (winLabel || '一隻牌') + '」（單釣、卡窿或邊張，2 番）';
     if (name === '假獨') return '雖非典型卡窿／單釣，但只聽「' + (winLabel || '一種牌') + '」（1 番）';
     if (name === '對碰') return '雙碰叫糊並以「' + (winLabel || '其中一對') + '」成刻食糊（2 番）';
