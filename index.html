@@ -4844,6 +4844,33 @@ html, body {
   }
 
   /**
+   * Allow the dice roller to step back from `swap_select` to `swap_choose_count`
+   * if the 1-die roll was 1 or 2 and they want to re-choose 3, 4, 5, or 6 tiles.
+   */
+  function rechooseSwapCount(state, chooserSeat) {
+    if (state.phase !== 'swap_select' || !state.swap) return state;
+    if (chooserSeat !== state.swap.rollerSeat) return state;
+    if (state.swap.die !== 1 && state.swap.die !== 2) return state;
+
+    const rollerName = HKMJ.Tiles.SEAT_SHORT[chooserSeat];
+    return {
+      ...state,
+      phase: 'swap_choose_count',
+      swap: {
+        ...state.swap,
+        count: null,
+        needsCountChoice: true,
+        chosenByRoller: false,
+      },
+      banner: {
+        seat: chooserSeat,
+        text: rollerName + '重選換牌隻數',
+        timestamp: Date.now(),
+      },
+    };
+  }
+
+  /**
    * Compute legally pickable individual face-down slot IDs for `pickerSeat` given
    * `alreadySelectedSlotIds` chosen so far on this turn.
    *
@@ -6587,6 +6614,7 @@ html, body {
     createNewSession,
     startNextHand,
     chooseSwapCount,
+    rechooseSwapCount,
     stepAiChooseSwapCount,
     submitHumanSwapTiles,
     pickSwapSlots,
@@ -7606,6 +7634,7 @@ html, body {
         const countTag = sw.chosenByRoller
           ? '擲出 ' + sw.die + ' 點 → 自定換 ' + sw.count + ' 隻'
           : '擲出 ' + sw.die + ' 點 → 換 ' + sw.count + ' 隻';
+        const canRechooseCount = sw.rollerSeat === 0 && (sw.die === 1 || sw.die === 2);
         return (
           '<div class="swap-overlay-card">' +
           openingStrip +
@@ -7614,6 +7643,7 @@ html, body {
           '請自由點選 <strong>' + sw.count + ' 隻</strong> 唔想要嘅牌覆蓋放上枱面，之後由莊家（' + rollerName + '）先輪流跨家任揀（不會揀返自己牌）。' +
           '</div>' +
           '<div class="swap-actions">' +
+          (canRechooseCount ? '<button class="action-btn action-btn--pass" data-action="swap-rechoose-count">↩ 重選隻數</button>' : '') +
           '<button class="action-btn action-btn--chow" data-action="swap-suggest">建議揀牌</button>' +
           '<button class="action-btn action-btn--discard" data-action="swap-confirm-select"' + (ready ? '' : ' disabled') + '>確認放牌 (' + chosenCount + '/' + sw.count + ')</button>' +
           '</div>' +
@@ -8505,6 +8535,9 @@ html, body {
       if (action === 'swap-choose-count' && state.phase === 'swap_choose_count' && state.swap) {
         const cnt = Number(target.getAttribute('data-count'));
         setState(HKMJ.GameMachine.chooseSwapCount(state, 0, cnt), 'meld');
+      } else if (action === 'swap-rechoose-count' && state.phase === 'swap_select' && state.swap) {
+        swapSelectedIds = [];
+        setState(HKMJ.GameMachine.rechooseSwapCount(state, 0), 'tile');
       } else if (action === 'swap-suggest' && state.phase === 'swap_select' && state.swap) {
         const pub = HKMJ.GameMachine.buildPublicView(state, 0);
         swapSelectedIds = HKMJ.AiPlayer.chooseSwapTiles(pub, state.swap.count);
