@@ -1503,12 +1503,12 @@ html, body {
     flex-wrap: nowrap;
     overflow-x: auto;
     justify-content: flex-start;
-    gap: 5px;
+    gap: 4px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .topbar-controls::-webkit-scrollbar { display: none; }
-  .tb-btn { font-size: 12px; padding: 6px 8px; min-height: 36px; flex-shrink: 0; }
+  .tb-btn { font-size: 12px; padding: 5px 7px; min-height: 36px; flex-shrink: 0; }
 
   /* Portrait-first 2-column opponent header + full-width center + 2-row 17-tile hand */
   .table-stage {
@@ -1575,15 +1575,30 @@ html, body {
 
   /* Compact human melds & flowers on portrait so center hub & rivers keep space */
   .human-meta-row { gap: 4px; width: 100%; }
-  .seat-bottom .melds-strip { gap: 3px; }
-  .seat-bottom .meld-group { padding: 1.5px 2.5px; }
+  .seat-bottom .melds-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    gap: 3px;
+    scrollbar-width: none;
+  }
+  .seat-bottom .melds-strip::-webkit-scrollbar { display: none; }
+  .seat-bottom .flowers-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .seat-bottom .flowers-strip::-webkit-scrollbar { display: none; }
+  .seat-bottom .meld-group { padding: 1.5px 2.5px; flex-shrink: 0; }
   .seat-bottom .mj-tile--xs, .seat-bottom .mj-tile--sm { width: 20px; height: 27px; }
 
-  /* Centered floating swap card so all swap controls stay reachable above the 2-row hand */
+  /* Anchor swap card below topbar and strictly above the 2-row human hand */
   .swap-overlay-card {
-    top: 44%;
+    top: calc(78px + env(safe-area-inset-top));
+    transform: translateX(-50%);
     width: min(calc(100vw - 16px), 440px);
-    max-height: 60dvh;
+    max-height: calc(100dvh - 240px);
     padding: 10px 12px;
   }
   .swap-pool-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1593,9 +1608,10 @@ html, body {
   .swap-sub { font-size: 12px; }
 
   .call-toast {
-    top: 14%;
-    font-size: 14px;
-    padding: 8px 16px;
+    top: calc(74px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    font-size: 13px;
+    padding: 6px 14px;
     letter-spacing: 0.5px;
   }
 
@@ -1605,6 +1621,33 @@ html, body {
     gap: 6px;
     flex-wrap: wrap;
     padding: 0 2px;
+  }
+  .tenpai-banner {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    padding: 4px 10px;
+    font-size: 12px;
+    scrollbar-width: none;
+  }
+  .tenpai-banner::-webkit-scrollbar { display: none; }
+  .tenpai-waits { flex-wrap: nowrap; }
+  .fan-row { flex-wrap: wrap; }
+  .fan-tooltip {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 6px;
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    box-shadow: none;
+  }
+  .fan-row.is-tip-open .fan-tooltip {
+    display: block;
+    transform: none;
   }
   .action-btn {
     min-height: 42px;
@@ -1686,6 +1729,38 @@ html, body {
     overflow-x: auto;
   }
   .scoreboard-grid, .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* iPhone 14 inside Safari with address bar (~390x664 usable height) */
+@media (max-width: 760px) and (max-height: 740px) {
+  .topbar {
+    gap: 3px;
+    padding: calc(4px + env(safe-area-inset-top)) 6px 4px;
+  }
+  .table-stage {
+    gap: 2px;
+    padding: 2px 4px calc(4px + env(safe-area-inset-bottom));
+  }
+  .center-hub {
+    padding: 5px 8px;
+    margin: 9px 10px;
+  }
+  .action-zone {
+    min-height: 36px;
+    gap: 4px;
+  }
+  .action-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+  .human-hand-row {
+    padding: 9px 2px 2px;
+    gap: 8px 2px;
+  }
+  .swap-overlay-card {
+    top: calc(70px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 210px);
+  }
 }
 
 /* iPhone Landscape (e.g. 844x390 / 667x375): fit entire table + 17 hand tiles inside viewport height */
@@ -6735,6 +6810,10 @@ html, body {
     humanWins: 0,
     humanSelfDraws: 0,
     humanDingWins: 0,
+    humanLosses: 0,
+    humanDealIns: 0,
+    humanOpponentSelfDraws: 0,
+    draws: 0,
     highestFan: 0,
     highestFanSummary: '',
     netScore: 0,
@@ -6813,7 +6892,9 @@ html, body {
     const next = { ...stats };
     next.handsPlayed += 1;
 
-    if (settlement && !settlement.isDraw && settlement.winners) {
+    if (settlement && settlement.isDraw) {
+      next.draws = (next.draws || 0) + 1;
+    } else if (settlement && !settlement.isDraw && settlement.winners) {
       const humanWin = settlement.winners.find((w) => w.seat === 0);
       if (humanWin) {
         next.humanWins += 1;
@@ -6837,6 +6918,25 @@ html, body {
             .join('、');
           next.highestFanSummary = topNames || '雞胡';
         }
+      }
+
+      const dealtIn = settlement.winners.some((w) => w.seat !== 0 && w.fromSeat === 0);
+      const oppSelfDraw = settlement.winners.some(
+        (w) =>
+          w.seat !== 0 &&
+          (w.winType === 'self_draw' ||
+            w.winType === 'kong_draw' ||
+            w.winType === 'flower_draw' ||
+            w.winType === 'flower_win_8')
+      );
+      if (dealtIn) {
+        next.humanDealIns = (next.humanDealIns || 0) + 1;
+      }
+      if (oppSelfDraw) {
+        next.humanOpponentSelfDraws = (next.humanOpponentSelfDraws || 0) + 1;
+      }
+      if (dealtIn || oppSelfDraw) {
+        next.humanLosses = (next.humanLosses || 0) + 1;
       }
     }
 
@@ -8444,15 +8544,24 @@ html, body {
           '</tbody></table>';
       } else {
         const winRate = stats.handsPlayed > 0 ? Math.round((stats.humanWins / stats.handsPlayed) * 100) : 0;
+        const losses = stats.humanLosses || 0;
+        const lossRate = stats.handsPlayed > 0 ? Math.round((losses / stats.handsPlayed) * 100) : 0;
+        const discardWins = Math.max(0, (stats.humanWins || 0) - (stats.humanSelfDraws || 0));
+        const dealIns = stats.humanDealIns || 0;
+        const oppSelfDraws = stats.humanOpponentSelfDraws || 0;
+        const draws = stats.draws || 0;
         content =
           '<div class="stats-grid">' +
           '<div class="stat-card"><div class="stat-label">總鋪數</div><div class="stat-val">' + stats.handsPlayed + '</div></div>' +
-          '<div class="stat-card"><div class="stat-label">勝場 / 勝率</div><div class="stat-val">' + stats.humanWins + ' (' + winRate + '%)</div></div>' +
+          '<div class="stat-card"><div class="stat-label">食糊次數</div><div class="stat-val" style="color:#4ade80;">' + stats.humanWins + ' (' + winRate + '%)</div></div>' +
+          '<div class="stat-card"><div class="stat-label">輸鋪次數</div><div class="stat-val" style="color:#f87171;">' + losses + ' (' + lossRate + '%)</div></div>' +
           '<div class="stat-card"><div class="stat-label">最高番數</div><div class="stat-val" style="color:#fde047;">' + stats.highestFan + ' 番</div></div>' +
           '<div class="stat-card"><div class="stat-label">累計淨分</div><div class="stat-val" style="color:' + (stats.netScore >= 0 ? '#4ade80' : '#f87171') + ';">' + (stats.netScore >= 0 ? '+' : '') + stats.netScore + '</div></div>' +
+          '<div class="stat-card"><div class="stat-label">流局次數</div><div class="stat-val">' + draws + ' 次</div></div>' +
           '</div>' +
           '<div class="rules-note">' +
-          '<strong>自摸次數：</strong>' + stats.humanSelfDraws + ' 次 ｜ <strong>報叮食糊：</strong>' + stats.humanDingWins + ' 次<br/>' +
+          '<strong>食糊明細：</strong>自摸 ' + stats.humanSelfDraws + ' 次 ｜ 食出銃 ' + discardWins + ' 次 ｜ 報叮食糊 ' + stats.humanDingWins + ' 次<br/>' +
+          '<strong>輸鋪明細：</strong>出銃 ' + dealIns + ' 次 ｜ 被自摸 ' + oppSelfDraws + ' 次 ｜ 流局 ' + draws + ' 次<br/>' +
           '<strong>最高番牌型：</strong>' + (stats.highestFanSummary || '尚未有食糊紀錄') + '<br/>' +
           '<span style="color:var(--text-muted);">所有設定、分數與戰績均自動儲存於本機瀏覽器。</span>' +
           '</div>' +
