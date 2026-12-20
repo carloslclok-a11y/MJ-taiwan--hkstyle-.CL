@@ -36,10 +36,13 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  width: 100%;
+  max-width: 100vw;
   background: #071d16;
   color: var(--text-light);
   font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
   overflow: hidden;
+  overflow-x: hidden;
   user-select: none;
 }
 
@@ -47,7 +50,9 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  width: 100vw;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   background: radial-gradient(circle at 50% 42%, var(--felt-top) 0%, var(--felt-mid) 56%, var(--felt-deep) 100%);
 }
 
@@ -242,6 +247,8 @@ html, body {
   align-items: center;
   gap: 4px;
   position: relative;
+  min-width: 0;
+  width: 100%;
 }
 
 .seat-header {
@@ -423,33 +430,39 @@ html, body {
   background: linear-gradient(145deg, rgba(6, 26, 20, 0.94), rgba(11, 44, 34, 0.9));
   border: 2px solid rgba(240, 201, 110, 0.52);
   border-radius: 14px;
-  padding: 18px 24px;
-  min-width: 220px;
-  max-width: min(340px, 100%);
+  padding: 14px 20px;
+  margin: 10px 12px;
+  min-width: 210px;
+  max-width: min(340px, calc(100% - 24px));
   text-align: center;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
 }
 
 .compass-edge {
   position: absolute;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
-  color: rgba(182, 209, 198, 0.55);
+  line-height: 1.2;
+  color: rgba(214, 236, 226, 0.85);
+  background: #08241b;
+  border: 1px solid rgba(240, 201, 110, 0.38);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 999px;
+  z-index: 2;
   transition: color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 .compass-edge.is-active {
   color: #111827;
   background: var(--gold);
+  border-color: #fef08a;
   box-shadow: 0 0 10px rgba(240, 201, 110, 0.75);
 }
 
-.compass-edge--top { top: 3px; left: 50%; transform: translateX(-50%); }
-.compass-edge--bottom { bottom: 3px; left: 50%; transform: translateX(-50%); }
-.compass-edge--left { left: 4px; top: 50%; transform: translateY(-50%); }
-.compass-edge--right { right: 4px; top: 50%; transform: translateY(-50%); }
+.compass-edge--top { top: -11px; left: 50%; transform: translateX(-50%); }
+.compass-edge--bottom { bottom: -11px; left: 50%; transform: translateX(-50%); }
+.compass-edge--left { left: -12px; top: 50%; transform: translateY(-50%); }
+.compass-edge--right { right: -12px; top: 50%; transform: translateY(-50%); }
 
 .hub-round {
   font-size: 17px;
@@ -528,7 +541,9 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  word-break: keep-all;
 }
 
 .dice-chip {
@@ -542,6 +557,7 @@ html, body {
   color: #fef08a;
   font-size: 13.5px;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 /* ==================== 3D MAHJONG DICE ==================== */
@@ -1065,23 +1081,26 @@ html, body {
 
 /* ==================== FLOATING ACTION BANNER ==================== */
 .call-toast {
-  position: absolute;
+  position: fixed;
   top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 30;
+  z-index: 60;
   pointer-events: none;
-  padding: 10px 26px;
+  padding: 10px 24px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.94);
   border: 2px solid var(--gold);
   color: #fef08a;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 900;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.58);
   animation: toastPop 0.22s ease-out;
-  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
 }
 
 /* ==================== MODALS ==================== */
@@ -1158,10 +1177,21 @@ html, body {
   transition: background 0.15s, border-color 0.15s;
 }
 
-.fan-row:hover,
 .fan-row.is-tip-open {
   background: rgba(240, 201, 110, 0.14);
   border-color: rgba(240, 201, 110, 0.45);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fan-row:hover {
+    background: rgba(240, 201, 110, 0.14);
+    border-color: rgba(240, 201, 110, 0.45);
+  }
+  .fan-row:hover .fan-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
 .fan-row strong { color: #fde047; }
@@ -1205,7 +1235,6 @@ html, body {
   transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
 }
 
-.fan-row:hover .fan-tooltip,
 .fan-row.is-tip-open .fan-tooltip {
   opacity: 1;
   visibility: visible;
@@ -1319,9 +1348,10 @@ html, body {
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 10px 0 12px;
-  background: linear-gradient(180deg, rgba(11, 31, 25, 0.85), #0b1f19 35%);
+  margin: 14px -22px -20px;
+  padding: 12px 22px;
+  background: #0b1f19;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   z-index: 6;
 }
 
@@ -1329,16 +1359,21 @@ html, body {
   display: flex;
   gap: 6px;
   margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.tabs-row::-webkit-scrollbar { display: none; }
 
 .tab-btn {
-  flex: 1;
+  flex: 1 0 auto;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1455,7 +1490,7 @@ html, body {
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
-    padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
   }
   .topbar-brand {
     justify-content: space-between;
@@ -1463,7 +1498,7 @@ html, body {
   }
   .brand-title { font-size: 14px; }
   .mode-badge { display: none; }
-  .round-badge { font-size: 11.5px; padding: 2px 8px; }
+  .round-badge { font-size: 12px; padding: 2px 8px; }
   .topbar-controls {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1473,11 +1508,11 @@ html, body {
     scrollbar-width: none;
   }
   .topbar-controls::-webkit-scrollbar { display: none; }
-  .tb-btn { font-size: 10.5px; padding: 4px 6px; flex-shrink: 0; }
+  .tb-btn { font-size: 12px; padding: 6px 8px; min-height: 36px; flex-shrink: 0; }
 
   /* Portrait-first 2-column opponent header + full-width center + 2-row 17-tile hand */
   .table-stage {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       "top top"
@@ -1490,22 +1525,23 @@ html, body {
     overflow: hidden;
   }
 
-  .seat-top, .seat-left, .seat-right {
+  .seat-top, .seat-left, .seat-right, .seat-bottom {
     gap: 2px;
     min-width: 0;
+    max-width: 100%;
   }
   .seat-left { align-items: flex-start; justify-content: flex-start; }
   .seat-right { align-items: flex-end; justify-content: flex-start; }
 
   .seat-header {
     padding: 3px 7px;
-    font-size: 11px;
+    font-size: 12px;
     gap: 4px;
     flex-wrap: wrap;
     max-width: 100%;
     white-space: normal;
   }
-  .wind-pill { width: 18px; height: 18px; font-size: 10.5px; flex-shrink: 0; }
+  .wind-pill { width: 20px; height: 20px; font-size: 12px; flex-shrink: 0; }
   .trait-tag, .mood-tag { font-size: 9.5px; padding: 1px 4px; }
 
   /* Hide decorative back tiles on narrow portrait seats so melds & flowers stay readable */
@@ -1515,69 +1551,95 @@ html, body {
   .table-center {
     min-width: 0;
     width: 100%;
-    gap: 3px;
+    grid-template-rows: minmax(28px, 1fr) auto minmax(28px, 1fr);
+    gap: 2px;
   }
   .center-hub {
     min-width: 0;
-    width: min(200px, 54vw);
-    padding: 11px 12px;
+    width: min(204px, 56vw);
+    padding: 8px 10px;
+    margin: 10px 10px;
     border-radius: 10px;
   }
   .hub-round { font-size: 13px; }
-  .hub-meta { gap: 5px; font-size: 9.5px; flex-wrap: wrap; margin-top: 1px; }
-  .hub-last-discard { font-size: 10px; padding: 2px 5px; margin-top: 2px; }
-  .hub-opening-dice { font-size: 9.5px; margin-top: 2px; }
+  .hub-meta { gap: 5px; font-size: 12px; flex-wrap: wrap; margin-top: 1px; }
+  .hub-last-discard { font-size: 12px; padding: 2px 5px; margin-top: 2px; }
+  .hub-last-discard .mj-tile--xs { width: 20px; height: 26px; }
+  .hub-opening-dice { font-size: 12px; margin-top: 2px; }
+  .hub-opening-dice .mj-die--sm { width: 18px; height: 18px; }
   .hub-la-summary { display: none; }
 
   .river--top, .river--bottom { grid-template-columns: repeat(10, auto); gap: 1.5px; }
   .river--left, .river--right { grid-template-columns: repeat(3, auto); gap: 1.5px; }
   .river .mj-tile--sm, .mj-tile--sm { width: 18px; height: 24px; }
 
+  /* Compact human melds & flowers on portrait so center hub & rivers keep space */
+  .human-meta-row { gap: 4px; width: 100%; }
+  .seat-bottom .melds-strip { gap: 3px; }
+  .seat-bottom .meld-group { padding: 1.5px 2.5px; }
+  .seat-bottom .mj-tile--xs, .seat-bottom .mj-tile--sm { width: 20px; height: 27px; }
+
   /* Centered floating swap card so all swap controls stay reachable above the 2-row hand */
   .swap-overlay-card {
-    top: 41%;
-    width: min(94vw, 440px);
-    max-height: 58dvh;
+    top: 44%;
+    width: min(calc(100vw - 16px), 440px);
+    max-height: 60dvh;
     padding: 10px 12px;
   }
   .swap-pool-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
   .swap-owner-box { padding: 6px 6px; gap: 4px; }
-  .swap-slot-btn { width: 22px; height: 31px; }
-  .swap-title { font-size: 13.5px; }
-  .swap-sub { font-size: 11px; }
+  .swap-slot-btn { width: 30px; height: 42px; font-size: 12px; }
+  .swap-title { font-size: 14px; }
+  .swap-sub { font-size: 12px; }
+
+  .call-toast {
+    top: 14%;
+    font-size: 14px;
+    padding: 8px 16px;
+    letter-spacing: 0.5px;
+  }
 
   /* Wrap all 17 human hand tiles cleanly into 2 rows (9 + 8) with zero horizontal clipping */
   .action-zone {
-    min-height: 36px;
-    gap: 5px;
+    min-height: 40px;
+    gap: 6px;
     flex-wrap: wrap;
     padding: 0 2px;
   }
   .action-btn {
-    padding: 6px 11px;
-    font-size: 12.5px;
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .action-btn--pass {
+    margin-left: 4px;
   }
   .human-hand-row {
     flex-wrap: wrap;
     justify-content: center;
     overflow-x: visible;
-    gap: 4px 2.5px;
-    padding: 8px 2px 4px;
+    gap: 10px 2px;
+    padding: 12px 2px 4px;
+    width: 100%;
   }
   .mj-tile--lg {
-    width: clamp(35px, 9.8vw, 42px);
-    height: clamp(48px, 13.2vw, 57px);
+    width: clamp(32px, calc((100vw - 44px) / 9), 40px);
+    height: clamp(44px, calc((100vw - 44px) / 9 * 1.35), 54px);
   }
   .mj-tile--lg.is-drawn {
-    margin-left: 6px;
+    margin-left: 5px;
   }
   .mj-tile--lg.is-selected {
-    transform: translateY(-7px);
+    transform: translateY(-7px) !important;
   }
 
   /* Mobile-friendly Rules / Settings / Settlement Modal */
+  .modal-backdrop {
+    padding: 10px;
+  }
   .modal-card {
-    width: 95vw;
+    width: min(calc(100vw - 20px), 710px);
+    max-width: 100%;
     max-height: 86dvh;
     padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
     border-radius: 14px;
@@ -1593,6 +1655,15 @@ html, body {
     gap: 6px;
   }
   .modal-title { font-size: 16px; }
+  .modal-actions {
+    bottom: calc(-16px - env(safe-area-inset-bottom));
+    margin: 14px -14px calc(-16px - env(safe-area-inset-bottom));
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  }
+  .modal-header .tb-btn, .modal-actions .action-btn, .tab-btn, .seg-btn {
+    min-height: 40px;
+    font-size: 12px;
+  }
   .setting-row {
     flex-direction: column;
     align-items: stretch;
@@ -1610,7 +1681,7 @@ html, body {
     text-align: center;
   }
   .rules-table {
-    font-size: 11.5px;
+    font-size: 12px;
     display: block;
     overflow-x: auto;
   }
@@ -1627,13 +1698,13 @@ html, body {
   }
   .brand-title { font-size: 13px; }
   .mode-badge { display: none; }
-  .round-badge { font-size: 11px; padding: 2px 7px; }
+  .round-badge { font-size: 12px; padding: 2px 7px; }
   .topbar-controls {
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 4px;
   }
-  .tb-btn { font-size: 10.5px; padding: 3px 7px; }
+  .tb-btn { font-size: 12px; padding: 4px 8px; min-height: 32px; }
 
   .table-stage {
     grid-template-columns: 148px minmax(0, 1fr) 148px;
@@ -1656,9 +1727,10 @@ html, body {
 
   .table-center { gap: 2px; padding: 1px 2px; }
   .center-hub {
-    min-width: 152px;
-    max-width: 215px;
-    padding: 9px 12px;
+    min-width: 156px;
+    max-width: 225px;
+    padding: 8px 12px;
+    margin: 9px 10px;
     border-radius: 9px;
   }
   .hub-round { font-size: 11.5px; }
@@ -1666,7 +1738,7 @@ html, body {
   .hub-last-discard { display: none; }
   .hub-opening-dice { margin-top: 2px; font-size: 9.5px; padding: 1.5px 5px; }
   .hub-la-summary { display: none; }
-  .compass-edge { font-size: 9.5px; padding: 0 4px; }
+  .compass-edge { font-size: 12px; padding: 0 5px; }
 
   .river--top, .river--bottom { grid-template-columns: repeat(11, auto); gap: 1.5px; }
   .river--left, .river--right { grid-template-columns: repeat(5, auto); gap: 1.5px; }
@@ -1675,7 +1747,7 @@ html, body {
 
   .seat-bottom { gap: 2px; }
   .action-zone { min-height: 26px; gap: 4px; }
-  .action-btn { padding: 4px 10px; font-size: 11.5px; }
+  .action-btn { min-height: 36px; padding: 5px 12px; font-size: 12.5px; }
   .tenpai-banner { font-size: 11px; padding: 2px 8px; }
   .human-meta-row { gap: 6px; }
   .human-hand-row {
@@ -1694,14 +1766,28 @@ html, body {
   .swap-overlay-card {
     position: fixed;
     left: 50%;
-    top: 40%;
+    top: 50%;
     transform: translate(-50%, -50%);
-    width: min(86vw, 520px);
+    width: min(94vw, 740px);
     min-width: 0;
-    max-height: 62dvh;
+    max-height: calc(100dvh - 16px);
     overflow-y: auto;
-    padding: 10px 14px;
-    z-index: 40;
+    padding: 8px 12px;
+    z-index: 45;
+  }
+  .swap-pool-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .swap-owner-box { padding: 5px 6px; gap: 4px; }
+  .swap-slot-btn { width: 28px; height: 38px; }
+}
+
+@media (pointer: coarse) {
+  .modal-actions .action-btn,
+  .swap-actions .action-btn {
+    min-height: 44px;
   }
 }
 
