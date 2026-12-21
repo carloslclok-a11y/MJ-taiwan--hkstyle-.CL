@@ -2666,6 +2666,7 @@ html, body {
     { category: '莊家 / 時機', name: '半求人 / 全求人', fan: '15 / 30 番', desc: '五副全副露（無暗槓）自摸 15 番；單釣出銃 30 番' },
     { category: '莊家 / 時機', name: '十 / 七 / 四子內', fan: '10 / 20 / 30 番', desc: '全枱棄牌連食糊牌在 10 / 7 / 4 隻內食糊' },
     { category: '莊家 / 時機', name: '人胡 / 地胡 / 天胡', fan: '60 / 80 / 100 番', desc: '首輪出銃食糊 / 閒家首摸食糊 / 莊家起手即胡' },
+    { category: '莊家 / 時機', name: '一炮雙響 / 一炮三響', fan: '+10 番', desc: '兩家或三家同時食同一隻出銃牌（或搶槓），每家食糊者各額外加 10 番' },
     { category: '缺x / 么九', name: '五門齊 / 七門齊', fan: '10 / 15 番', desc: '萬筒索風三元齊全 10 番；另加四季花及四君子草齊全 15 番' },
     { category: '缺x / 么九', name: '缺一門 / 缺五 / 斷么', fan: '8 / 8 / 8 番', desc: '缺一門（純兩門無字）；缺五（無五萬筒索且無字）；斷么（無一九字）' },
     { category: '缺x / 么九', name: '全大 / 全小', fan: '50 / 50 番', desc: '全副純 7/8/9（無字）為全大；全副純 1/2/3（無字）為全小' },
@@ -6220,8 +6221,24 @@ html, body {
 
     if (winnerSeats.length > 0) {
       const actualWinners = state.settings.multiRon ? winnerSeats : [winnerSeats[0]];
+      const isMultiWin = actualWinners.length >= 2;
+      const multiWinLabel = actualWinners.length === 3 ? '一炮三響' : '一炮雙響';
+      const multiWinReason =
+        actualWinners.length === 3
+          ? '三家同時食出銃（一炮三響，每家額外加 10 番）'
+          : '兩家同時食出銃（一炮雙響，每家額外加 10 番）';
       const reports = actualWinners.map((ws) => {
         const p = state.players[ws];
+        const baseEval = options[ws].winEval;
+        const evaluation = isMultiWin
+          ? {
+              ...baseEval,
+              totalFan: baseEval.totalFan + 10,
+              fans: baseEval.fans.concat([
+                { name: multiWinLabel, fan: 10, reason: multiWinReason },
+              ]),
+            }
+          : baseEval;
         return {
           seat: ws,
           winType: isRobbingKong ? 'robbing_kong' : 'discard',
@@ -6230,7 +6247,7 @@ html, body {
           handTiles: HKMJ.Tiles.sortTiles(p.hand.concat([tile])),
           melds: p.melds.map((m) => ({ ...m, tiles: m.tiles.slice() })),
           flowers: p.flowers.slice(),
-          evaluation: options[ws].winEval,
+          evaluation,
         };
       });
       return finalizeWinners(state, reports);
